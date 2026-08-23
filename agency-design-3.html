@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURA — Web Yazılım & Dijital Pazarlama Ajansı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05070c;
+    --bg2:#0a0e17;
+    --panel:rgba(255,255,255,.045);
+    --panel-brd:rgba(255,255,255,.09);
+    --paper:#f5f3ee;
+    --muted:#8d94a3;
+    --emerald:#00d9a3;
+    --violet:#7b5cfa;
+    --magenta:#ff3d9a;
+    --gold:#e8b34d;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg); color:var(--paper);
+    font-family:'Inter', sans-serif;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--violet); color:var(--paper);}
+  a{color:inherit; text-decoration:none;}
+
+  h1,h2,h3{font-family:'Bricolage Grotesque', sans-serif; font-weight:600; letter-spacing:-0.01em; line-height:1.02;}
+  .mono{font-family:'JetBrains Mono', monospace;}
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:.72rem; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--gold); display:flex; align-items:center; gap:.6em;
+  }
+  .eyebrow::before{content:''; width:16px; height:1px; background:var(--gold);}
+
+  /* ambient grain */
+  body::after{
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:400; opacity:.035; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:1.5rem 4vw; backdrop-filter:blur(14px); background:rgba(5,7,12,.55);
+    border-bottom:1px solid var(--panel-brd);
+  }
+  .logotype{font-family:'Bricolage Grotesque',sans-serif; font-weight:700; font-size:1.3rem; letter-spacing:-.02em;}
+  .logotype span{background:linear-gradient(90deg,var(--emerald),var(--violet),var(--magenta)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .nav-links{display:flex; align-items:center; gap:2.2rem;}
+  .nav-links a{font-size:.86rem; color:var(--muted); transition:color .25s;}
+  .nav-links a:hover{color:var(--paper);}
+  .nav-cta{
+    font-family:'JetBrains Mono', monospace; font-size:.76rem; padding:.6em 1.2em;
+    border:1px solid var(--panel-brd); border-radius:100px; background:var(--panel);
+    transition:border-color .3s, box-shadow .3s;
+  }
+  .nav-cta:hover{border-color:var(--emerald); box-shadow:0 0 22px -6px var(--emerald);}
+  @media(max-width:760px){.nav-links a{display:none;}}
+
+  .hero{
+    position:relative; min-height:100svh; display:flex; align-items:center;
+    padding:0 4vw; overflow:hidden;
+  }
+  .hero canvas{position:absolute; inset:0; width:100%; height:100%; z-index:0;}
+  .hero::before{
+    content:''; position:absolute; inset:0; z-index:1;
+    background:radial-gradient(60% 50% at 50% 40%, transparent, var(--bg) 85%);
+  }
+  .hero-inner{position:relative; z-index:2; max-width:1100px; margin:0 auto; text-align:center; padding-top:5rem;}
+  .hero h1{font-size:clamp(2.6rem,7.4vw,5.6rem); letter-spacing:-.02em;}
+  .hero h1 .grad{background:linear-gradient(90deg,var(--emerald),var(--violet) 55%,var(--magenta)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .hero p{max-width:46ch; margin:1.8rem auto 0; font-size:1.08rem; color:var(--muted); line-height:1.65;}
+  .hero-actions{display:flex; justify-content:center; gap:1rem; margin-top:2.6rem; flex-wrap:wrap;}
+  .btn-primary{
+    font-family:'JetBrains Mono',monospace; font-size:.85rem; padding:.95em 1.9em; border-radius:100px;
+    background:linear-gradient(90deg,var(--emerald),var(--violet)); color:#05070c; font-weight:500;
+    box-shadow:0 0 40px -10px var(--violet); transition:transform .25s, box-shadow .25s;
+  }
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 0 55px -8px var(--violet);}
+  .btn-ghost{
+    font-family:'JetBrains Mono',monospace; font-size:.85rem; padding:.95em 1.9em; border-radius:100px;
+    border:1px solid var(--panel-brd); color:var(--paper); transition:border-color .25s, background .25s;
+  }
+  .btn-ghost:hover{border-color:var(--paper); background:var(--panel);}
+
+  .marquee-wrap{position:relative; z-index:2; overflow:hidden; border-top:1px solid var(--panel-brd); border-bottom:1px solid var(--panel-brd); padding:1.1rem 0; margin-top:5rem;}
+  .marquee{display:flex; gap:3rem; white-space:nowrap; width:max-content; animation:mq 26s linear infinite;}
+  .marquee span{font-family:'JetBrains Mono',monospace; font-size:.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em;}
+  .marquee span b{color:var(--paper); font-weight:500;}
+  @keyframes mq{from{transform:translateX(0);} to{transform:translateX(-50%);}}
+
+  section{padding:8rem 4vw; position:relative;}
+  .section-head{max-width:640px; margin:0 auto 4.5rem; text-align:center;}
+  .section-head h2{font-size:clamp(2rem,4.4vw,3.1rem); margin-top:1rem;}
+  .section-head p{color:var(--muted); margin-top:1.1rem; font-size:1.02rem; line-height:1.6;}
+
+  /* FEATURES — bol özellikli grid */
+  .features{max-width:1200px; margin:0 auto;}
+  .feat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:1.4rem;}
+  @media(max-width:900px){.feat-grid{grid-template-columns:1fr 1fr;}}
+  @media(max-width:600px){.feat-grid{grid-template-columns:1fr;}}
+  .feat{
+    background:var(--panel); border:1px solid var(--panel-brd); border-radius:20px;
+    padding:2rem 1.7rem; position:relative; overflow:hidden; transition:border-color .3s, transform .3s;
+  }
+  .feat:hover{transform:translateY(-4px); border-color:rgba(255,255,255,.22);}
+  .feat::before{
+    content:''; position:absolute; top:-60%; right:-40%; width:200px; height:200px; border-radius:50%;
+    filter:blur(50px); opacity:0; transition:opacity .4s; z-index:0;
+  }
+  .feat:hover::before{opacity:.35;}
+  .feat:nth-child(1)::before{background:var(--emerald);}
+  .feat:nth-child(2)::before{background:var(--violet);}
+  .feat:nth-child(3)::before{background:var(--magenta);}
+  .feat:nth-child(4)::before{background:var(--gold);}
+  .feat:nth-child(5)::before{background:var(--emerald);}
+  .feat:nth-child(6)::before{background:var(--violet);}
+  .feat .fnum{font-family:'JetBrains Mono',monospace; font-size:.72rem; color:var(--muted); position:relative; z-index:1;}
+  .feat h3{font-size:1.28rem; margin:1rem 0 .6rem; position:relative; z-index:1; font-weight:600;}
+  .feat p{font-size:.9rem; color:var(--muted); line-height:1.55; position:relative; z-index:1;}
+  .feat .tags{display:flex; flex-wrap:wrap; gap:.4rem; margin-top:1rem; position:relative; z-index:1;}
+  .feat .tags span{font-family:'JetBrains Mono',monospace; font-size:.68rem; padding:.3em .6em; border-radius:100px; border:1px solid var(--panel-brd); color:var(--muted);}
+
+  /* WORK */
+  .work-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:1.6rem; max-width:1200px; margin:0 auto;}
+  @media(max-width:800px){.work-grid{grid-template-columns:1fr;}}
+  .wcard{
+    background:linear-gradient(160deg, var(--bg2), var(--bg)); border:1px solid var(--panel-brd); border-radius:22px;
+    padding:2.4rem; min-height:260px; display:flex; flex-direction:column; justify-content:space-between;
+    position:relative; overflow:hidden; transition:transform .3s;
+  }
+  .wcard:hover{transform:translateY(-5px);}
+  .wcard .glow{position:absolute; width:260px; height:260px; border-radius:50%; filter:blur(70px); opacity:.28; top:-30%; right:-20%;}
+  .wcard:nth-child(1) .glow{background:var(--emerald);}
+  .wcard:nth-child(2) .glow{background:var(--violet);}
+  .wcard:nth-child(3) .glow{background:var(--magenta);}
+  .wcard:nth-child(4) .glow{background:var(--gold);}
+  .wcard .mono{font-size:.72rem; color:var(--muted); text-transform:uppercase; position:relative; z-index:1;}
+  .wcard h3{font-size:1.9rem; margin-top:1rem; position:relative; z-index:1;}
+  .wcard .res{position:relative; z-index:1; margin-top:1.6rem; display:flex; gap:1.6rem;}
+  .wcard .res b{display:block; font-family:'Bricolage Grotesque',sans-serif; font-size:1.4rem;}
+  .wcard .res span{font-family:'JetBrains Mono',monospace; font-size:.66rem; color:var(--muted); text-transform:uppercase;}
+
+  /* STATS */
+  .stats{max-width:1100px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); gap:2rem; text-align:center;}
+  @media(max-width:800px){.stats{grid-template-columns:1fr 1fr;}}
+  .stat b{display:block; font-size:clamp(2.2rem,4.6vw,3.2rem); font-family:'Bricolage Grotesque',sans-serif;
+    background:linear-gradient(90deg,var(--emerald),var(--violet)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .stat span{font-family:'JetBrains Mono',monospace; font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em;}
+
+  /* CTA */
+  .cta{text-align:center; position:relative;}
+  .cta::before{
+    content:''; position:absolute; top:20%; left:50%; width:520px; height:520px; transform:translateX(-50%);
+    background:radial-gradient(circle, var(--violet), transparent 65%); opacity:.28; filter:blur(60px); z-index:0;
+  }
+  .cta-inner{position:relative; z-index:1;}
+  .cta h2{font-size:clamp(2.4rem,6.6vw,4.6rem); max-width:16ch; margin:1rem auto 0;}
+  .cta p{color:var(--muted); max-width:44ch; margin:1.3rem auto 2.4rem; line-height:1.6;}
+
+  footer{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.2rem;
+    padding:2.4rem 4vw; border-top:1px solid var(--panel-brd);
+    font-family:'JetBrains Mono',monospace; font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.05em;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logotype">A<span>URA</span></span>
+  <div class="nav-links">
+    <a href="#hizmetler">Hizmetler</a>
+    <a href="#isler">İşler</a>
+    <a href="#iletisim">İletişim</a>
+    <a class="nav-cta" href="#iletisim">Teklif Al</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <canvas id="aura-canvas"></canvas>
+  <div class="hero-inner">
+    <span class="eyebrow" style="justify-content:center;">Web Yazılım · Dijital Pazarlama</span>
+    <h1 style="margin-top:1.4rem;">Markanıza <span class="grad">karizma</span> katan<br>dijital ortağınız.</h1>
+    <p>Laravel, Next.js ve Vue ile kurduğumuz yazılımları; Google Ads, pazaryeri entegrasyonları ve AI otomasyonuyla büyütüyoruz. Tek çatı, uçtan uca sonuç.</p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="#iletisim">Projeni Anlat →</a>
+      <a class="btn-ghost" href="#isler">İşlerimizi Gör</a>
+    </div>
+  </div>
+  <div class="marquee-wrap">
+    <div class="marquee">
+      <span><b>Laravel</b> · <b>Next.js</b> · <b>Vue 3</b> · <b>Python</b> · <b>Google Ads</b> · <b>Trendyol</b> · <b>Hepsiburada</b> · <b>N11</b> · <b>AI Otomasyon</b> ·</span>
+      <span><b>Laravel</b> · <b>Next.js</b> · <b>Vue 3</b> · <b>Python</b> · <b>Google Ads</b> · <b>Trendyol</b> · <b>Hepsiburada</b> · <b>N11</b> · <b>AI Otomasyon</b> ·</span>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="hizmetler">
+  <div class="section-head">
+    <span class="eyebrow" style="justify-content:center;">Neler yapıyoruz</span>
+    <h2>Tek ajans, tam kapsam</h2>
+    <p>Yazılımdan reklama, altyapıdan otomasyona — büyümenin her katmanını aynı ekip kurar ve yönetir.</p>
+  </div>
+  <div class="feat-grid">
+    <div class="feat">
+      <span class="fnum">01</span>
+      <h3>Web Yazılım Geliştirme</h3>
+      <p>Kurumsal siteden karmaşık web uygulamalarına, ölçeklenebilir ve hızlı altyapılar.</p>
+      <div class="tags"><span>Laravel</span><span>Next.js</span><span>Vue 3</span></div>
+    </div>
+    <div class="feat">
+      <span class="fnum">02</span>
+      <h3>Google Ads Yönetimi</h3>
+      <p>Veriye dayalı kampanya kurgusu ve sürekli optimizasyonla düşük maliyetli, yüksek dönüşümlü trafik.</p>
+      <div class="tags"><span>Arama</span><span>Alışveriş</span><span>Performance Max</span></div>
+    </div>
+    <div class="feat">
+      <span class="fnum">03</span>
+      <h3>Pazaryeri Entegrasyonları</h3>
+      <p>Stok, sipariş ve fiyat senkronizasyonunu tek panelden yöneten sağlam entegrasyon altyapısı.</p>
+      <div class="tags"><span>Trendyol</span><span>Hepsiburada</span><span>N11</span></div>
+    </div>
+    <div class="feat">
+      <span class="fnum">04</span>
+      <h3>AI & Otomasyon</h3>
+      <p>Tekrarlayan operasyonel işleri Python tabanlı otomasyonlarla ortadan kaldırıyoruz.</p>
+      <div class="tags"><span>Python</span><span>İş Akışı</span><span>Entegrasyon</span></div>
+    </div>
+    <div class="feat">
+      <span class="fnum">05</span>
+      <h3>E-ticaret Altyapısı</h3>
+      <p>Yüksek trafikte bile stabil kalan, dönüşüme göre tasarlanmış e-ticaret sistemleri.</p>
+      <div class="tags"><span>Ödeme</span><span>Kargo</span><span>Stok</span></div>
+    </div>
+    <div class="feat">
+      <span class="fnum">06</span>
+      <h3>SEO & İçerik</h3>
+      <p>Teknik SEO'dan içerik stratejisine, organik görünürlüğü kalıcı şekilde büyütüyoruz.</p>
+      <div class="tags"><span>Teknik SEO</span><span>İçerik</span><span>Analitik</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="isler">
+  <div class="section-head">
+    <span class="eyebrow" style="justify-content:center;">Seçilmiş işler</span>
+    <h2>Sonuç üreten projeler</h2>
+  </div>
+  <div class="work-grid">
+    <div class="wcard"><div class="glow"></div><span class="mono">Web Yazılım · E-ticaret</span><h3>Menzil Otomotiv</h3>
+      <div class="res"><div><b>+3.2x</b><span>Organik Trafik</span></div><div><b>-38%</b><span>Sayfa Yükleme</span></div></div>
+    </div>
+    <div class="wcard"><div class="glow"></div><span class="mono">Google Ads</span><h3>Kırmızı Sirke</h3>
+      <div class="res"><div><b>2.1x</b><span>ROAS Artışı</span></div><div><b>-27%</b><span>Tıklama Maliyeti</span></div></div>
+    </div>
+    <div class="wcard"><div class="glow"></div><span class="mono">Pazaryeri Entegrasyonu</span><h3>Fırın Sokak</h3>
+      <div class="res"><div><b>3</b><span>Pazaryeri Senk.</span></div><div><b>%99.8</b><span>Stok Doğruluğu</span></div></div>
+    </div>
+    <div class="wcard"><div class="glow"></div><span class="mono">SaaS Ürün</span><h3>Vira Platform</h3>
+      <div class="res"><div><b>12hf</b><span>MVP Süresi</span></div><div><b>%94</b><span>Uptime</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stat"><b>128</b><span>Yayınlanan proje</span></div>
+  <div class="stat"><b>9 Yıl</b><span>Tecrübe</span></div>
+  <div class="stat"><b>%94</b><span>Tekrar iş oranı</span></div>
+  <div class="stat"><b>6</b><span>Şehirde müşteri</span></div>
+</section>
+
+<section class="cta" id="iletisim">
+  <div class="cta-inner">
+    <span class="eyebrow" style="justify-content:center;">İletişim</span>
+    <h2>Projeni büyütecek<br>ortağı bulduk.</h2>
+    <p>Yazılım ve pazarlamayı tek elden yürütmenin farkını bir görüşmede anlatalım.</p>
+    <a class="btn-primary" href="mailto:merhaba@aura.agency">merhaba@aura.agency →</a>
+  </div>
+</section>
+
+<footer>
+  <span>Aura Dijital © 2026</span>
+  <span>İstanbul</span>
+</footer>
+
+<script>
+  const canvas = document.getElementById('aura-canvas');
+  const ctx = canvas.getContext('2d');
+  let W,H;
+  function resize(){ W=canvas.width=canvas.offsetWidth; H=canvas.height=canvas.offsetHeight; }
+  resize(); window.addEventListener('resize', resize);
+
+  const cols = ['#00d9a3','#7b5cfa','#ff3d9a'];
+  const blobs = cols.map((c,i)=>({
+    baseX:0.25+i*0.28, baseY:0.35+Math.random()*0.2, r:220+Math.random()*80, c, t:Math.random()*1000
+  }));
+  let pointer={x:0.5,y:0.4};
+  canvas.parentElement.addEventListener('mousemove', e=>{
+    const rect=canvas.getBoundingClientRect();
+    pointer.x=(e.clientX-rect.left)/rect.width;
+    pointer.y=(e.clientY-rect.top)/rect.height;
+  });
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.filter='blur(80px)';
+    ctx.globalCompositeOperation='lighter';
+    blobs.forEach((b,i)=>{
+      b.t+=0.003;
+      let tx=b.baseX+Math.sin(b.t*1.2+i)*0.06+(pointer.x-0.5)*0.08;
+      let ty=b.baseY+Math.cos(b.t*1.0+i)*0.07+(pointer.y-0.5)*0.08;
+      ctx.beginPath();
+      ctx.fillStyle=b.c;
+      ctx.globalAlpha=0.32;
+      ctx.arc(tx*W, ty*H, b.r, 0, Math.PI*2);
+      ctx.fill();
+    });
+    ctx.filter='none'; ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+    requestAnimationFrame(draw);
+  }
+  draw();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="nacar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#B98CFF" />
+      <stop offset="45%" stop-color="#FFD98F" />
+      <stop offset="100%" stop-color="#6FE3DE" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#0A0910" />
+  <path d="M26 96L44 30H58L78 96H66L61 80H43L39 96H26ZM46 68H58L52 44L46 68Z" fill="url(#nacar)" />
+  <circle cx="94" cy="35" r="9" fill="#FF8FCF" opacity="0.9" />
+</svg>

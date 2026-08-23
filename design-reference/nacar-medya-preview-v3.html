@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nacar Medya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0910; --bg2:#14121F; --bg3:#1B1828;
+    --violet:#B98CFF; --pink:#FF8FCF; --cyan:#6FE3DE; --gold:#FFD98F;
+    --text:#F3F1F7; --muted:#9A93AC; --border:rgba(243,241,247,0.08);
+    --tiltX:0deg; --tiltY:0deg;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;position:relative;cursor:none;}
+  ::selection{background:var(--violet);color:var(--bg);}
+  body::before{
+    content:'';position:fixed;inset:0;
+    background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,0.035) 1px, transparent 0);
+    background-size:3px 3px;pointer-events:none;z-index:5;opacity:0.5;
+  }
+  @media(hover:none){ body{cursor:auto;} #cursorDot,#cursorRing{display:none;} }
+
+  /* custom light cursor */
+  #cursorDot,#cursorRing{position:fixed;top:0;left:0;pointer-events:none;z-index:100;border-radius:50%;transform:translate(-50%,-50%);}
+  #cursorDot{width:6px;height:6px;background:var(--cyan);box-shadow:0 0 12px var(--cyan);}
+  #cursorRing{width:32px;height:32px;border:1px solid rgba(243,241,247,0.35);transition:transform .15s ease-out, border-color .3s;}
+
+  /* ---------- AMBIENT DEPTH FIELD (whole page) ---------- */
+  .depth-field{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+  .depth-particle{position:absolute;border-radius:50%;filter:blur(1px);opacity:0.5;}
+
+  /* ---------- NAV ---------- */
+  nav{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:28px 5vw;z-index:50;mix-blend-mode:difference;}
+  .logo{font-family:'Unbounded',sans-serif;font-weight:800;font-size:18px;}
+  .nav-links{display:flex;gap:36px;font-family:'Space Mono',monospace;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;}
+  .nav-links a{color:var(--text);text-decoration:none;opacity:0.75;}
+  .nav-cta{font-family:'Space Mono',monospace;font-size:12px;border:1px solid var(--text);padding:8px 16px;border-radius:100px;text-transform:uppercase;letter-spacing:0.08em;}
+  @media(max-width:768px){ .nav-links{display:none;} }
+
+  /* ---------- HERO ---------- */
+  .hero{min-height:100vh;position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 5vw;overflow:hidden;}
+  .scene-outer{position:absolute;top:0;right:-10%;width:60%;height:100%;perspective:1400px;z-index:0;}
+  .scene-spin{position:absolute;top:50%;left:50%;width:1px;height:1px;transform-style:preserve-3d;animation:autospin 34s linear infinite;}
+  @keyframes autospin{from{transform:translate(-50%,-50%) rotateY(0deg) rotateX(8deg);}to{transform:translate(-50%,-50%) rotateY(360deg) rotateX(8deg);}}
+  .scene-tilt{transform-style:preserve-3d;transform:rotateX(var(--tiltX)) rotateY(var(--tiltY));transition:transform .4s ease-out;}
+  .shard{position:absolute;top:0;left:0;mix-blend-mode:screen;}
+  .shard svg{display:block;overflow:visible;}
+
+  .eyebrow{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px;margin-bottom:28px;z-index:2;position:relative;}
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);}
+
+  .h1-wrap{position:relative;z-index:2;max-width:70%;}
+  h1{font-family:'Unbounded',sans-serif;font-weight:900;font-size:clamp(48px, 8.5vw, 128px);line-height:0.94;letter-spacing:-0.02em;position:relative;color:var(--text);}
+  h1 .ghost{position:absolute;top:0;left:0;z-index:-1;filter:blur(0.4px);}
+  h1 .ghost.c1{color:var(--cyan);opacity:0.7;transform:translate3d(calc(var(--tiltY) * 0.35), calc(var(--tiltX) * -0.35), 0);transition:transform .4s ease-out;}
+  h1 .ghost.c2{color:var(--pink);opacity:0.7;transform:translate3d(calc(var(--tiltY) * -0.35), calc(var(--tiltX) * 0.35), 0);transition:transform .4s ease-out;}
+  h1 .main-fill{background:linear-gradient(120deg, var(--violet), var(--gold) 45%, var(--cyan) 80%);background-size:250% 250%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 9s ease-in-out infinite;}
+  @keyframes shimmer{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
+
+  .hero-sub{z-index:2;position:relative;max-width:460px;margin-top:32px;font-size:18px;line-height:1.6;color:var(--muted);}
+  .hero-bottom{z-index:2;position:relative;display:flex;justify-content:space-between;align-items:flex-end;margin-top:64px;flex-wrap:wrap;gap:24px;}
+  .cta-primary{font-family:'Space Mono',monospace;font-size:14px;text-transform:uppercase;letter-spacing:0.08em;background:var(--text);color:var(--bg);border:none;padding:16px 28px;border-radius:100px;cursor:none;display:inline-flex;align-items:center;gap:10px;position:relative;}
+  .scroll-tags{display:flex;gap:14px;flex-wrap:wrap;font-family:'Space Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);}
+  .scroll-tags span{border:1px solid var(--border);padding:6px 12px;border-radius:100px;}
+
+  /* ---------- SECTION SHARED ---------- */
+  .section{padding:160px 5vw;position:relative;z-index:1;}
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:80px;flex-wrap:wrap;gap:24px;}
+  .section-eyebrow{font-family:'Space Mono',monospace;font-size:12px;text-transform:uppercase;letter-spacing:0.12em;color:var(--cyan);}
+  .section-title{font-family:'Unbounded',sans-serif;font-weight:800;font-size:clamp(32px,4vw,52px);letter-spacing:-0.01em;max-width:640px;}
+  .section-desc{max-width:300px;color:var(--muted);font-size:15px;line-height:1.6;}
+
+  .reveal{opacity:0;transform:translateY(40px) rotateX(-8deg);transform-origin:bottom;transition:opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1);}
+  .reveal.in{opacity:1;transform:translateY(0) rotateX(0deg);}
+
+  /* ---------- SERVICES ---------- */
+  .shard-row{perspective:1800px;display:flex;gap:28px;flex-wrap:wrap;}
+  .shard-card{flex:1 1 260px;min-height:300px;background:linear-gradient(160deg,var(--bg3),var(--bg2));border:1px solid var(--border);border-radius:18px;padding:32px;display:flex;flex-direction:column;justify-content:space-between;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s;position:relative;overflow:hidden;}
+  .shard-card.in:nth-child(1){transform:rotateY(-9deg) rotateX(3deg) translateY(0px);}
+  .shard-card.in:nth-child(2){transform:rotateY(6deg) rotateX(-3deg) translateY(36px);}
+  .shard-card.in:nth-child(3){transform:rotateY(-6deg) rotateX(4deg) translateY(-16px);}
+  .shard-card.in:nth-child(4){transform:rotateY(9deg) rotateX(-3deg) translateY(20px);}
+  .shard-card:hover{transform:rotateY(0deg) rotateX(0deg) translateY(0px) scale(1.03) !important;box-shadow:0 30px 60px -20px rgba(185,140,255,0.35);}
+  .shard-card::after{content:'';position:absolute;top:-30%;right:-30%;width:70%;height:70%;background:radial-gradient(circle, var(--sc,var(--violet)), transparent 70%);filter:blur(50px);opacity:0.35;}
+  .shard-card:nth-child(1){--sc:var(--violet);} .shard-card:nth-child(2){--sc:var(--cyan);} .shard-card:nth-child(3){--sc:var(--pink);} .shard-card:nth-child(4){--sc:var(--gold);}
+  .sc-num{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);z-index:1;position:relative;}
+  .sc-title{font-family:'Unbounded',sans-serif;font-weight:600;font-size:24px;z-index:1;position:relative;}
+  @media(max-width:900px){ .shard-card{transform:none !important;} }
+
+  /* ---------- WORK: COVERFLOW ---------- */
+  .coverflow-wrap{perspective:1600px;overflow:hidden;padding:60px 0;}
+  .coverflow{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 40vw;}
+  .coverflow::-webkit-scrollbar{display:none;}
+  .cf-card{min-width:320px;height:400px;margin:0 -30px;scroll-snap-align:center;border-radius:20px;background:linear-gradient(160deg,var(--bg3),var(--bg2));border:1px solid var(--border);padding:28px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;flex-shrink:0;transition:transform .1s linear, filter .1s linear, opacity .1s linear;will-change:transform;}
+  .cf-card::before{content:'';position:absolute;top:-40%;left:-20%;width:80%;height:80%;background:radial-gradient(circle, var(--wc,var(--violet)), transparent 70%);filter:blur(60px);opacity:0.5;}
+  .cf-card:nth-child(1){--wc:var(--violet);} .cf-card:nth-child(2){--wc:var(--cyan);} .cf-card:nth-child(3){--wc:var(--pink);} .cf-card:nth-child(4){--wc:var(--gold);} .cf-card:nth-child(5){--wc:var(--violet);}
+  .work-client{font-family:'Space Mono',monospace;font-size:11px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;z-index:1;position:relative;}
+  .work-title{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:600;z-index:1;position:relative;}
+  .cf-hint{text-align:center;font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-top:8px;}
+
+  /* ---------- CTA FOOTER ---------- */
+  .cta-section{text-align:center;padding:200px 5vw;}
+  .cta-title{font-family:'Unbounded',sans-serif;font-weight:900;font-size:clamp(40px,7vw,96px);line-height:1;letter-spacing:-0.02em;background:linear-gradient(120deg,var(--cyan),var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  .cta-section p{color:var(--muted);margin:24px auto 40px;max-width:420px;}
+  footer{display:flex;justify-content:space-between;padding:32px 5vw 48px;font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;border-top:1px solid var(--border);flex-wrap:wrap;gap:12px;position:relative;z-index:1;}
+
+  @media(prefers-reduced-motion: reduce){
+    .scene-spin, h1 .main-fill{animation:none !important;}
+    .reveal{transition:opacity .3s;transform:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div id="cursorRing"></div>
+<div id="cursorDot"></div>
+<div class="depth-field" id="depthField"></div>
+
+<nav>
+  <div class="logo">NACAR MEDYA</div>
+  <div class="nav-links"><a href="#hizmetler">Hizmetler</a><a href="#isler">İşler</a><a href="#hakkimizda">Hakkımızda</a></div>
+  <div class="nav-cta">İletişim</div>
+</nav>
+
+<section class="hero" id="hero">
+  <div class="scene-outer">
+    <div class="scene-spin" id="sceneSpin"><div class="scene-tilt" id="sceneTilt"></div></div>
+  </div>
+
+  <div class="eyebrow"><span class="dot"></span> Tam kapsamlı dijital ajans</div>
+
+  <div class="h1-wrap">
+    <h1>
+      <span class="ghost c1" aria-hidden="true">FİKİR<br>IŞIĞA<br>DOKUNUR</span>
+      <span class="ghost c2" aria-hidden="true">FİKİR<br>IŞIĞA<br>DOKUNUR</span>
+      <span class="main-fill">FİKİR<br>IŞIĞA<br>DOKUNUR</span>
+    </h1>
+  </div>
+
+  <p class="hero-sub">Reklam, web, marka ve içerik — tek çatı altında. Nacar Medya, her projeye sedefin katmanları gibi yaklaşır: yüzeyde tek renk yok, ışığa göre değişen bir bakış açısı var.</p>
+  <div class="hero-bottom">
+    <button class="cta-primary" data-magnetic>Projeni Konuşalım →</button>
+    <div class="scroll-tags"><span>Google Ads</span><span>Meta Ads</span><span>Web Geliştirme</span><span>Marka Kimliği</span><span>İçerik</span></div>
+  </div>
+</section>
+
+<section class="section" id="hizmetler">
+  <div class="section-head reveal">
+    <div>
+      <div class="section-eyebrow">Hizmetler</div>
+      <div class="section-title">Dört disiplin, tek ekip, tek hedef.</div>
+    </div>
+    <div class="section-desc">Kartlar hafifçe eğik duruyor — üzerine gelince düzleşiyor. Sabit bir grid değil, kırılan bir yüzey.</div>
+  </div>
+  <div class="shard-row">
+    <div class="shard-card reveal"><div class="sc-num">01</div><div class="sc-title">Performans Reklamcılığı</div></div>
+    <div class="shard-card reveal"><div class="sc-num">02</div><div class="sc-title">Web & Ürün Geliştirme</div></div>
+    <div class="shard-card reveal"><div class="sc-num">03</div><div class="sc-title">Marka Kimliği</div></div>
+    <div class="shard-card reveal"><div class="sc-num">04</div><div class="sc-title">Sosyal & İçerik</div></div>
+  </div>
+</section>
+
+<section class="section" id="isler" style="padding-bottom:0;">
+  <div class="section-head reveal">
+    <div>
+      <div class="section-eyebrow">Seçili İşler</div>
+      <div class="section-title">Yaptığımız işler, konuştuğumuz strateji.</div>
+    </div>
+  </div>
+</section>
+<div class="coverflow-wrap">
+  <div class="coverflow" id="coverflow">
+    <div class="cf-card"><div class="work-client">E-ticaret</div><div class="work-title">Marka Lansmanı</div></div>
+    <div class="cf-card"><div class="work-client">Hizmet Sektörü</div><div class="work-title">360° Kampanya</div></div>
+    <div class="cf-card"><div class="work-client">SaaS</div><div class="work-title">Ürün Sitesi</div></div>
+    <div class="cf-card"><div class="work-client">Perakende</div><div class="work-title">Sosyal Strateji</div></div>
+    <div class="cf-card"><div class="work-client">Gayrimenkul</div><div class="work-title">Yeniden Marka</div></div>
+  </div>
+  <div class="cf-hint">← kaydır →</div>
+</div>
+
+<section class="cta-section" id="hakkimizda">
+  <div class="cta-title reveal">HAYDİ<br>BAŞLAYALIM</div>
+  <p class="reveal">Fikrini anlat, biz ışığı nasıl kıracağımızı bulalım.</p>
+  <button class="cta-primary reveal" data-magnetic>E-posta Gönder →</button>
+</section>
+
+<footer><div>© 2026 Nacar Medya</div><div>İstanbul, Türkiye</div><div>Instagram · LinkedIn</div></footer>
+
+<script>
+  // ---- custom cursor ----
+  const dot = document.getElementById('cursorDot');
+  const ring = document.getElementById('cursorRing');
+  let mx=0,my=0, rx=0,ry=0;
+  window.addEventListener('mousemove', e=>{ mx=e.clientX; my=e.clientY; dot.style.left=mx+'px'; dot.style.top=my+'px'; });
+  function ringLoop(){ rx += (mx-rx)*0.18; ry += (my-ry)*0.18; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(ringLoop); }
+  ringLoop();
+  document.querySelectorAll('[data-magnetic], a').forEach(el=>{
+    el.addEventListener('mouseenter', ()=>{ ring.style.transform='translate(-50%,-50%) scale(1.6)'; ring.style.borderColor='var(--cyan)'; });
+    el.addEventListener('mouseleave', ()=>{ ring.style.transform='translate(-50%,-50%) scale(1)'; ring.style.borderColor='rgba(243,241,247,0.35)'; });
+  });
+
+  // ---- magnetic buttons ----
+  document.querySelectorAll('[data-magnetic]').forEach(btn=>{
+    btn.addEventListener('mousemove', e=>{
+      const r = btn.getBoundingClientRect();
+      const x = e.clientX - r.left - r.width/2;
+      const y = e.clientY - r.top - r.height/2;
+      btn.style.transform = `translate(${x*0.35}px, ${y*0.35}px)`;
+    });
+    btn.addEventListener('mouseleave', ()=>{ btn.style.transform='translate(0,0)'; });
+  });
+
+  // ---- hero 3D shard cluster: fewer, larger, more sculptural, off to one side ----
+  const tiltGroup = document.getElementById('sceneTilt');
+  const palette = ['#B98CFF','#FF8FCF','#6FE3DE','#FFD98F'];
+  const shardDefs = [
+    {w:260,h:320,x:-40, y:-180,z:80,  rx:14,  ry:-22, rz:6},
+    {w:200,h:260,x:120, y:-40, z:-60, rx:-18, ry:30,  rz:-10},
+    {w:230,h:200,x:-100,y:120, z:120, rx:28,  ry:-12, rz:12},
+    {w:190,h:280,x:60,  y:200, z:-100,rx:-14, ry:-28, rz:-6},
+    {w:170,h:220,x:-160,y:-40, z:-30, rx:8,   ry:48,  rz:4}
+  ];
+  shardDefs.forEach((s,i)=>{
+    const div = document.createElement('div');
+    div.className='shard';
+    div.style.transform = `translate3d(${s.x}px, ${s.y}px, ${s.z}px) rotateX(${s.rx}deg) rotateY(${s.ry}deg) rotateZ(${s.rz}deg)`;
+    const c1 = palette[i % palette.length], c2 = palette[(i+2) % palette.length];
+    div.innerHTML = `<svg width="${s.w}" height="${s.h}" viewBox="0 0 ${s.w} ${s.h}">
+      <defs><linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>
+      </linearGradient></defs>
+      <polygon points="${s.w*0.5},0 ${s.w},${s.h*0.42} ${s.w*0.68},${s.h} 0,${s.h*0.6}" fill="url(#g${i})" opacity="0.4"/>
+    </svg>`;
+    tiltGroup.appendChild(div);
+  });
+
+  const hero = document.getElementById('hero');
+  hero.addEventListener('mousemove', (e)=>{
+    const rect = hero.getBoundingClientRect();
+    const px = (e.clientX - rect.left)/rect.width - 0.5;
+    const py = (e.clientY - rect.top)/rect.height - 0.5;
+    document.documentElement.style.setProperty('--tiltY', (px*18)+'deg');
+    document.documentElement.style.setProperty('--tiltX', (py*-18)+'deg');
+  });
+  hero.addEventListener('mouseleave', ()=>{
+    document.documentElement.style.setProperty('--tiltX','0deg');
+    document.documentElement.style.setProperty('--tiltY','0deg');
+  });
+
+  // ---- ambient depth field: floating particles, full-page parallax on scroll ----
+  const depthField = document.getElementById('depthField');
+  const particles = [];
+  for(let i=0;i<18;i++){
+    const p = document.createElement('div');
+    p.className='depth-particle';
+    const size = 3 + Math.random()*6;
+    const depth = 0.2 + Math.random()*0.8; // parallax speed factor
+    const color = palette[i % palette.length];
+    p.style.width = size+'px'; p.style.height = size+'px';
+    p.style.background = color;
+    p.style.left = Math.random()*100+'vw';
+    const baseTop = Math.random()*400; // vh across whole page
+    p.dataset.baseTop = baseTop;
+    p.dataset.depth = depth;
+    p.style.top = baseTop+'vh';
+    p.style.boxShadow = `0 0 ${size*3}px ${color}`;
+    depthField.appendChild(p);
+    particles.push(p);
+  }
+  function updateParallax(){
+    const scrollY = window.scrollY;
+    particles.forEach(p=>{
+      const depth = parseFloat(p.dataset.depth);
+      const baseTop = parseFloat(p.dataset.baseTop);
+      const offset = (scrollY * depth * 0.05);
+      p.style.transform = `translateY(${-offset}px)`;
+    });
+  }
+  window.addEventListener('scroll', ()=>requestAnimationFrame(updateParallax));
+  updateParallax();
+
+  // ---- scroll reveal ----
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{ if(entry.isIntersecting){ entry.target.classList.add('in'); } });
+  }, {threshold:0.2});
+  revealEls.forEach(el=>io.observe(el));
+
+  // ---- coverflow ----
+  const cf = document.getElementById('coverflow');
+  const cfCards = Array.from(cf.querySelectorAll('.cf-card'));
+  function updateCoverflow(){
+    const center = cf.scrollLeft + cf.clientWidth/2;
+    cfCards.forEach(card=>{
+      const cardCenter = card.offsetLeft + card.offsetWidth/2;
+      const dist = (cardCenter-center)/card.offsetWidth;
+      const clamped = Math.max(-2.5, Math.min(2.5, dist));
+      const rotateY = clamped*-35;
+      const translateZ = -Math.abs(clamped)*140;
+      const translateX = clamped*-20;
+      const opacity = 1 - Math.abs(clamped)*0.28;
+      const blur = Math.abs(clamped)*2.5;
+      card.style.transform = `translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg)`;
+      card.style.opacity = Math.max(0.35, opacity);
+      card.style.filter = `blur(${blur}px)`;
+    });
+  }
+  cf.addEventListener('scroll', ()=>requestAnimationFrame(updateCoverflow));
+  window.addEventListener('resize', updateCoverflow);
+  cf.scrollLeft = (cf.scrollWidth - cf.clientWidth)/2;
+  setTimeout(updateCoverflow, 50);
+</script>
+
+</body>
+</html>
